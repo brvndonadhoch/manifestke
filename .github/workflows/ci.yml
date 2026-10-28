@@ -14,16 +14,16 @@ jobs:
       postgres:
         image: postgres:16
         env:
-          POSTGRES_USER: eventreg
-          POSTGRES_PASSWORD: eventreg
-          POSTGRES_DB: eventreg
+          POSTGRES_USER: manifestke
+          POSTGRES_PASSWORD: manifestke
+          POSTGRES_DB: manifestke
         ports: ["5432:5432"]
         options: >-
-          --health-cmd "pg_isready -U eventreg" --health-interval 5s
+          --health-cmd "pg_isready -U manifestke" --health-interval 5s
           --health-timeout 5s --health-retries 10
     env:
       SECRET_KEY: ci-secret-key
-      DATABASE_URL: postgres://eventreg:eventreg@localhost:5432/eventreg
+      DATABASE_URL: postgres://manifestke:manifestke@localhost:5432/manifestke
     defaults:
       run:
         working-directory: backend
@@ -68,4 +68,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: The production image builds
-        run: docker build -f deploy/Dockerfile -t eventreg-app:ci .
+        run: docker build -f deploy/Dockerfile -t manifestke-app:ci .

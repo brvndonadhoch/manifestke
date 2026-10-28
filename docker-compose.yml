@@ -3,12 +3,12 @@ services:
   db:
     image: postgres:16
     environment:
-      POSTGRES_USER: eventreg
-      POSTGRES_PASSWORD: eventreg
-      POSTGRES_DB: eventreg
+      POSTGRES_USER: manifestke
+      POSTGRES_PASSWORD: manifestke
+      POSTGRES_DB: manifestke
     volumes: [pgdata:/var/lib/postgresql/data]
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U eventreg"]
+      test: ["CMD-SHELL", "pg_isready -U manifestke"]
       interval: 5s
       retries: 10
   redis:
@@ -18,7 +18,7 @@ services:
     command: python manage.py runserver 0.0.0.0:8000
     env_file: .env
     environment:
-      DATABASE_URL: postgres://eventreg:eventreg@db:5432/eventreg
+      DATABASE_URL: postgres://manifestke:manifestke@db:5432/manifestke
       REDIS_URL: redis://redis:6379/0
     volumes: [./backend:/app]
     ports: ["8000:8000"]
@@ -30,7 +30,7 @@ services:
     command: celery -A config worker -l info
     env_file: .env
     environment:
-      DATABASE_URL: postgres://eventreg:eventreg@db:5432/eventreg
+      DATABASE_URL: postgres://manifestke:manifestke@db:5432/manifestke
       REDIS_URL: redis://redis:6379/0
     volumes: [./backend:/app]
     depends_on:

@@ -1,6 +1,6 @@
 # Production stack for one EC2 host: nginx, 2 web replicas, Celery worker + beat, Redis (and optionally Postgres).
 # Used through deploy/deploy.sh. IMAGE_TAG is set by that script; everything else comes from .env.
-name: eventreg
+name: manifestke
 
 x-app: &app
   image: ${APP_IMAGE:?set APP_IMAGE in .env}:${IMAGE_TAG:?IMAGE_TAG is set by deploy/deploy.sh}
@@ -9,7 +9,7 @@ x-app: &app
   logging:
     driver: json-file
     options: { max-size: "20m", max-file: "5" }
-    # To ship logs to CloudWatch instead, use: driver: awslogs, options: { awslogs-region: eu-west-1, awslogs-group: eventreg }
+    # To ship logs to CloudWatch instead, use: driver: awslogs, options: { awslogs-region: eu-west-1, awslogs-group: manifestke }
 
 services:
   nginx:
@@ -96,12 +96,12 @@ services:
     profiles: ["localdb"]
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-eventreg}
+      POSTGRES_USER: ${POSTGRES_USER:-manifestke}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
-      POSTGRES_DB: ${POSTGRES_DB:-eventreg}
+      POSTGRES_DB: ${POSTGRES_DB:-manifestke}
     volumes: [pgdata:/var/lib/postgresql/data]
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-eventreg}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-manifestke}"]
       interval: 5s
       retries: 10
 

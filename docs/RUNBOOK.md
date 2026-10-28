@@ -43,9 +43,9 @@ grow. Run Celery beat on exactly one host.
      ```
    - Lifecycle rules: expire `exports/` after 7 days, `backups/` after 35 days, abort incomplete multipart uploads after 1 day.
    - Optional: a CloudFront distribution (origin access control) for the `covers/*` path only, then set `PUBLIC_MEDIA_BASE_URL`.
-2. **ECR repository** `eventreg-app` (scan on push on; lifecycle rule to keep the last 20 images).
+2. **ECR repository** `manifestke-app` (scan on push on; lifecycle rule to keep the last 20 images).
 3. **RDS PostgreSQL 16**, not publicly accessible, security group allowing 5432 from the EC2 security group only.
-   Create database `eventreg` and a dedicated user.
+   Create database `manifestke` and a dedicated user.
 4. **EC2** Ubuntu 24.04, Elastic IP, gp3 30 GB, with an **instance profile** that has:
    - optional: managed policy `AmazonSSMManagedInstanceCore`, if you want AWS Session Manager as a browser-based emergency shell;
    - ECR pull: `ecr:GetAuthorizationToken` on `*`, and `ecr:BatchGetImage`, `ecr:GetDownloadUrlForLayer`,
@@ -69,7 +69,7 @@ grow. Run Celery beat on exactly one host.
 1. **DNS**: an `A` record for `register.example.com` to the Elastic IP, **proxied** (orange cloud).
 2. **SSL/TLS**: mode **Full (strict)**; minimum TLS 1.2; Always Use HTTPS on.
 3. **Origin certificate**: SSL/TLS, Origin Server, Create Certificate (RSA, your hostname). Save as
-   `/opt/eventreg/certs/origin.pem` and `origin.key` (`chmod 600`). Optional but recommended: enable **Authenticated
+   `/opt/manifestke/certs/origin.pem` and `origin.key` (`chmod 600`). Optional but recommended: enable **Authenticated
    Origin Pulls**, download Cloudflare's origin-pull CA to `certs/cloudflare-origin-pull-ca.pem` and uncomment the two
    `ssl_client_certificate` lines in `deploy/nginx/default.conf.template`.
 4. **Lock the origin to Cloudflare**: on the server run `deploy/cloudflare-ips.sh` (already done by the bootstrap), then
@@ -91,8 +91,8 @@ grow. Run Celery beat on exactly one host.
 
 ## 4. First deploy
 
-1. On the instance: `sudo mkdir -p /opt && sudo chown ubuntu /opt && git clone <repo-url> /opt/eventreg`. Use a read-only
-   deploy key (GitHub, repository settings, Deploy keys). Then `bash /opt/eventreg/deploy/ec2-bootstrap.sh`.
+1. On the instance: `sudo mkdir -p /opt && sudo chown ubuntu /opt && git clone <repo-url> /opt/manifestke`. Use a read-only
+   deploy key (GitHub, repository settings, Deploy keys). Then `bash /opt/manifestke/deploy/ec2-bootstrap.sh`.
 2. `cp deploy/env.production.example .env`, fill it in, `chmod 600 .env`. Put the origin certificate in `certs/`.
 3. **Deploy key** (GitHub connects to the server over SSH). On your own machine:
    ```bash
@@ -102,10 +102,10 @@ grow. Run Celery beat on exactly one host.
    On the server, append **one line** to `~ubuntu/.ssh/authorized_keys`: the forced command, then the public key. The key
    can then do nothing except run a deploy:
    ```
-   command="/opt/eventreg/deploy/ssh-entry.sh",no-port-forwarding,no-agent-forwarding,no-X11-forwarding,no-pty ssh-ed25519 AAAA...your-deploy_key.pub... github-deploy
+   command="/opt/manifestke/deploy/ssh-entry.sh",no-port-forwarding,no-agent-forwarding,no-X11-forwarding,no-pty ssh-ed25519 AAAA...your-deploy_key.pub... github-deploy
    ```
    Keep the private key only in GitHub (then delete your local copy).
-4. In GitHub, repository **Variables**: `AWS_DEPLOY_ROLE_ARN`, `AWS_REGION`, `ECR_REPOSITORY` (`eventreg-app`), `EC2_HOST`
+4. In GitHub, repository **Variables**: `AWS_DEPLOY_ROLE_ARN`, `AWS_REGION`, `ECR_REPOSITORY` (`manifestke-app`), `EC2_HOST`
    (the Elastic IP or DNS name, exactly as used in `ssh-keyscan`), `EC2_SECURITY_GROUP_ID`, `APP_DOMAIN`, and
    `CLOUDFLARE_ZONE_ID` (optional). **Secrets**: `DEPLOY_SSH_KEY` (the private key file), `DEPLOY_SSH_KNOWN_HOSTS` (the
    `ssh-keyscan` line), `CLOUDFLARE_API_TOKEN` (optional, permission Zone, Cache Purge). **Environments**: create
@@ -141,7 +141,7 @@ log records that it happened, never the address. A screen for this in the admin 
   to a dead-man's-switch service so you are told when backups stop.
 - **Restore a dump** (practise this on a scratch database first):
   ```bash
-  aws s3 cp s3://BUCKET/backups/eventreg-<stamp>.dump - | \
+  aws s3 cp s3://BUCKET/backups/manifestke-<stamp>.dump - | \
     docker run --rm -i postgres:16-alpine pg_restore --clean --if-exists --no-owner -d "$SCRATCH_DATABASE_URL"
   ```
 - S3 objects: turn on bucket versioning if attendee uploads must survive accidental deletion.

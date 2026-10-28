@@ -72,9 +72,9 @@ Settings come from environment variables; in development Django also reads `.env
 | `SENTRY_DSN`, `LOG_LEVEL` | Monitoring |
 | `WEB_REPLICAS`, `WEB_CONCURRENCY`, `GUNICORN_THREADS`, `THROTTLE_REGISTER` | Capacity (see the runbook, "Sizing") |
 
-Note on names: the visible product name is Manifest.KE. Internal identifiers (the `eventreg` Docker project, database
-and ECR repository names, the npm package name) are unchanged on purpose, so existing databases, volumes and deployments
-keep working. They can be renamed later in one step.
+Internal identifiers use `manifestke` (the Docker project and database names, ECR repository, and npm package name).
+Renaming configuration identifiers does not rename existing cloud resources or migrate existing databases and volumes;
+coordinate those changes with deployment before applying them to an existing installation.
 
 Deployment, scaling and troubleshooting: `docs/RUNBOOK.md`. Load testing: `loadtest/README.md`.
 
@@ -94,7 +94,7 @@ owner/editor/viewer roles, object-level permission helper, audit log, and the da
     cd backend
     python -m venv .venv && . .venv/bin/activate
     pip install -r requirements.txt -r requirements-dev.txt
-    export DATABASE_URL=postgres://eventreg:eventreg@localhost:5432/eventreg
+    export DATABASE_URL=postgres://manifestke:manifestke@localhost:5432/manifestke
     python manage.py makemigrations     # first run only: commit the generated migrations
     python manage.py migrate
     python manage.py createsuperuser

@@ -7,8 +7,8 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 envval() { grep -E "^$1=" .env | head -n1 | cut -d= -f2-; }
 DATABASE_URL="$(envval DATABASE_URL)"; URI="$(envval BACKUP_S3_URI)"; PING="$(envval BACKUP_PING_URL || true)"
-NET="$(envval BACKUP_DOCKER_NETWORK || true)"; NET="${NET:-eventreg_default}"
-KEY="$URI/eventreg-$(date -u +%Y%m%dT%H%M%SZ).dump"
+NET="$(envval BACKUP_DOCKER_NETWORK || true)"; NET="${NET:-manifestke_default}"
+KEY="$URI/manifestke-$(date -u +%Y%m%dT%H%M%SZ).dump"
 
 docker run --rm --network "$NET" postgres:16-alpine pg_dump --format=custom --no-owner "$DATABASE_URL" \
   | aws s3 cp - "$KEY" --sse AES256
