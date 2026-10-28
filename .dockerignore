@@ -1,0 +1,14 @@
+.git
+.github
+**/node_modules
+**/.venv
+**/__pycache__
+**/*.sqlite3
+.env
+**/.env
+backend/exports
+backend/staticfiles
+frontend/dist
+loadtest/results
+deploy/generated
+certs

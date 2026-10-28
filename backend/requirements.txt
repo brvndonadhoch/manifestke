@@ -1,0 +1,16 @@
+Django>=5.2.8,<5.3
+djangorestframework>=3.15,<3.17
+drf-spectacular>=0.27
+psycopg[binary]>=3.2
+dj-database-url>=2.2
+celery>=5.4,<6
+redis>=5.0
+pyotp>=2.9
+cryptography>=43
+gunicorn>=22
+boto3>=1.35
+segno>=1.6
+openpyxl>=3.1
+sentry-sdk>=2.0
+whitenoise>=6.7
+drf-spectacular-sidecar>=2024.7.1

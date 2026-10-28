@@ -1,0 +1,40 @@
+# Development stack. The production stack (nginx, beat, TLS) arrives in phase f.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: eventreg
+      POSTGRES_PASSWORD: eventreg
+      POSTGRES_DB: eventreg
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U eventreg"]
+      interval: 5s
+      retries: 10
+  redis:
+    image: redis:7-alpine
+  web:
+    build: ./backend
+    command: python manage.py runserver 0.0.0.0:8000
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://eventreg:eventreg@db:5432/eventreg
+      REDIS_URL: redis://redis:6379/0
+    volumes: [./backend:/app]
+    ports: ["8000:8000"]
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_started}
+  worker:
+    build: ./backend
+    command: celery -A config worker -l info
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://eventreg:eventreg@db:5432/eventreg
+      REDIS_URL: redis://redis:6379/0
+    volumes: [./backend:/app]
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_started}
+volumes:
+  pgdata:

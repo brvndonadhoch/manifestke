@@ -1,0 +1,21 @@
+name: Rollback
+# Redeploys an image that is already in ECR (any earlier commit SHA). Nothing is rebuilt.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Full 40-character commit SHA of the release to go back to (printed at the end of each deploy, and in .previous_tag on the server)
+        required: true
+permissions:
+  id-token: write
+  contents: read
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  rollback:
+    uses: ./.github/workflows/_deploy.yml
+    with:
+      tag: ${{ inputs.tag }}
+    secrets: inherit

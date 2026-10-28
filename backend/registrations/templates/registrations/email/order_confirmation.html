@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<body style="margin:0;padding:0;background:#f3f4f6;font-family:Arial,Helvetica,sans-serif;color:#111827;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f4f6;padding:24px 0;">
+    <tr><td align="center">
+      <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:8px;">
+        <tr><td style="padding:24px 28px 8px;">
+          <h1 style="margin:0;font-size:22px;">{% if multiple %}Your tickets{% else %}Your ticket{% endif %}</h1>
+          <p style="margin:8px 0 0;font-size:16px;"><strong>{{ event.name }}</strong></p>
+          <p style="margin:4px 0 0;color:#4b5563;font-size:14px;">{{ when }}{% if event.location %}<br>{{ event.location }}{% endif %}</p>
+        </td></tr>
+        {% for t in tickets %}
+        <tr><td style="padding:12px 28px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e5e7eb;border-radius:6px;">
+            <tr>
+              <td style="padding:16px;font-size:14px;">
+                <div style="color:#4b5563;">{{ t.name|default:"Participant" }}</div>
+                <div style="margin-top:6px;font-family:Consolas,Menlo,monospace;font-size:22px;letter-spacing:2px;">{{ t.code }}</div>
+              </td>
+              <td align="right" style="padding:16px;width:150px;">
+                <img src="cid:{{ t.cid }}" width="130" height="130" alt="QR code for ticket {{ t.code }}" style="display:block;">
+              </td>
+            </tr>
+          </table>
+        </td></tr>
+        {% endfor %}
+        <tr><td style="padding:12px 28px 24px;color:#4b5563;font-size:13px;">
+          Show the QR code or the ticket code at the entrance. If the images do not appear, the ticket code is enough.
+          <div style="margin-top:10px;color:#9ca3af;">Sent by Manifest.KE</div>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>

@@ -1,0 +1,10 @@
+You are registered for {{ event.name }}
+
+When: {{ when }}
+{% if event.location %}Where: {{ event.location }}
+{% endif %}
+{% for t in tickets %}{{ t.name|default:"Participant" }}: ticket code {{ t.code }}
+{% endfor %}
+Show the ticket code, or the QR code in the HTML version of this email, at the entrance.
+
+Manifest.KE

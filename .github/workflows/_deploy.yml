@@ -1,0 +1,70 @@
+name: Deploy to the server (reusable)
+on:
+  workflow_call:
+    inputs:
+      tag:
+        required: true
+        type: string
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production # configure "Required reviewers" on this environment for manual approval
+    env:
+      TAG: ${{ inputs.tag }}
+      HOST: ${{ vars.EC2_HOST }}
+      SG: ${{ vars.EC2_SECURITY_GROUP_ID }}
+      CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - name: Check the release tag
+        run: |
+          [[ "$TAG" =~ ^[0-9a-f]{40}$ ]] || { echo "The tag must be a full 40-character commit SHA." >&2; exit 1; }
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      # Port 22 is closed all the time except for this one runner address, for the length of this job.
+      - name: Open SSH for this runner only
+        id: open
+        run: |
+          ip="$(curl -fsS --max-time 10 https://checkip.amazonaws.com | tr -d '[:space:]')"
+          [[ "$ip" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Could not determine the runner address." >&2; exit 1; }
+          aws ec2 authorize-security-group-ingress --group-id "$SG" \
+            --ip-permissions "IpProtocol=tcp,FromPort=22,ToPort=22,IpRanges=[{CidrIp=$ip/32,Description=github-deploy-temporary}]"
+          echo "ip=$ip" >> "$GITHUB_OUTPUT"
+
+      - name: Deploy over SSH
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_SSH_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          sleep 5 # let the security group rule take effect
+          # The key is limited on the server to one command (deploy/ssh-entry.sh), which runs deploy/deploy.sh.
+          ssh -i ~/.ssh/id_deploy -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes \
+              -o ConnectTimeout=20 -o ServerAliveInterval=20 -o ServerAliveCountMax=30 \
+              ubuntu@"$HOST" "deploy $TAG"
+
+      - name: Close SSH again
+        if: always() && steps.open.outputs.ip != ''
+        run: |
+          aws ec2 revoke-security-group-ingress --group-id "$SG" \
+            --ip-permissions "IpProtocol=tcp,FromPort=22,ToPort=22,IpRanges=[{CidrIp=${{ steps.open.outputs.ip }}/32}]"
+
+      - name: Smoke test the public site
+        run: curl -fsS --retry 5 --retry-delay 5 --max-time 15 "https://${{ vars.APP_DOMAIN }}/healthz"
+
+      - name: Purge the Cloudflare cache
+        if: env.CF_TOKEN != ''
+        run: |
+          curl -fsS -X POST "https://api.cloudflare.com/client/v4/zones/${{ vars.CLOUDFLARE_ZONE_ID }}/purge_cache" \
+            -H "Authorization: Bearer $CF_TOKEN" -H "Content-Type: application/json" \
+            --data '{"purge_everything":true}'

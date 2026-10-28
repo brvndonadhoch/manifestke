@@ -1,0 +1,19 @@
+{% load static %}<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Something went wrong | Manifest.KE</title><link rel="icon" href="{% static 'branding/favicon.svg' %}" type="image/svg+xml">
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #f3f4f6; color: #111827;
+         font: 16px/1.5 Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif; }
+  main { width: min(32rem, 92vw); background: #fff; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.12); overflow: hidden; }
+  header { background: #0b2fd1; padding: 1rem 1.5rem; }
+  header img { height: 30px; display: block; }
+  section { padding: 1.5rem; }
+  h1 { margin: 0 0 .5rem; font-size: 1.35rem; }
+  p { margin: .4rem 0; color: #374151; }
+  a { color: #0b2fd1; }
+  ul { padding-left: 1.2rem; }
+</style></head>
+<body><main><header><img src="{% static 'branding/logo-white.svg' %}" alt="Manifest.KE"></header>
+<section><h1>Something went wrong</h1><p>The problem has been recorded. Please try again in a moment.</p></section></main></body></html>

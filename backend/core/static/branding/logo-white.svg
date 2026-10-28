@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 40" role="img" aria-label="Manifest.KE">
+  <rect x="2" y="4" width="32" height="32" rx="8" fill="#fff"/>
+  <path d="M9 29V13h3.4l6.6 9.6 6.6-9.6H29v16h-3.4V18.8L19 28l-6.6-9.2V29z" fill="#0b2fd1"/>
+  <text x="44" y="27" font-family="Inter, Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#fff">Manifest<tspan fill="#ffd84d">.KE</tspan></text>
+</svg>

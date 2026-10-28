@@ -1,0 +1,112 @@
+# Production stack for one EC2 host: nginx, 2 web replicas, Celery worker + beat, Redis (and optionally Postgres).
+# Used through deploy/deploy.sh. IMAGE_TAG is set by that script; everything else comes from .env.
+name: eventreg
+
+x-app: &app
+  image: ${APP_IMAGE:?set APP_IMAGE in .env}:${IMAGE_TAG:?IMAGE_TAG is set by deploy/deploy.sh}
+  env_file: .env
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options: { max-size: "20m", max-file: "5" }
+    # To ship logs to CloudWatch instead, use: driver: awslogs, options: { awslogs-region: eu-west-1, awslogs-group: eventreg }
+
+services:
+  nginx:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      SERVER_NAME: ${SERVER_NAME:?set SERVER_NAME in .env}
+      ADMIN_PATH: ${ADMIN_URL:-admin/}
+      NGINX_ENVSUBST_FILTER: ^(SERVER_NAME|ADMIN_PATH)$$
+    volumes:
+      - ./deploy/nginx/default.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ./deploy/nginx/snippets:/etc/nginx/snippets:ro
+      - ./deploy/generated/cloudflare_real_ip.conf:/etc/nginx/cloudflare_real_ip.conf:ro
+      - ./certs:/etc/nginx/certs:ro
+      - webroot:/usr/share/nginx/html:ro
+      - staticroot:/srv/static:ro
+    depends_on:
+      web: { condition: service_healthy }
+    logging:
+      driver: json-file
+      options: { max-size: "20m", max-file: "5" }
+
+  web:
+    <<: *app
+    expose: ["8000"]
+    stop_grace_period: 40s
+    deploy:
+      replicas: ${WEB_REPLICAS:-2}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    depends_on:
+      redis: { condition: service_healthy }
+
+  worker:
+    <<: *app
+    command: celery -A config worker -l info --concurrency=${CELERY_CONCURRENCY:-4}
+    stop_grace_period: 60s
+    depends_on:
+      redis: { condition: service_healthy }
+
+  beat:
+    <<: *app
+    command: celery -A config beat -l info --schedule /tmp/celerybeat-schedule
+    depends_on:
+      redis: { condition: service_healthy }
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    # noeviction: the Celery queue must never silently lose messages. Cache keys all carry a TTL.
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy noeviction
+    volumes: [redisdata:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # --- one-off jobs (docker compose run --rm <name>) ---
+  migrate:
+    <<: *app
+    profiles: ["tools"]
+    restart: "no"
+    command: python manage.py migrate --noinput
+
+  assets:
+    <<: *app
+    profiles: ["tools"]
+    restart: "no"
+    user: root
+    entrypoint: ["sh", "-c"]
+    # Hashed files from older releases are kept for 30 days so pages already open in browsers keep working.
+    command: ["cp -a /srv/frontend-dist/. /webroot/ && cp -a /app/staticfiles/. /staticroot/ && find /webroot/assets -type f -mtime +30 -delete"]
+    volumes: [webroot:/webroot, staticroot:/staticroot]
+
+  # --- only if you run PostgreSQL on this host instead of RDS: docker compose --profile localdb up -d db ---
+  db:
+    image: postgres:16-alpine
+    profiles: ["localdb"]
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-eventreg}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+      POSTGRES_DB: ${POSTGRES_DB:-eventreg}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-eventreg}"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  redisdata:
+  pgdata:
+  webroot:
+  staticroot:

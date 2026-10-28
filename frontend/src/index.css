@@ -1,0 +1,22 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 224 20% 12%;
+    --muted: 220 20% 96%;
+    --muted-foreground: 220 9% 38%;
+    --border: 220 14% 90%;
+    --input: 220 12% 62%;
+    --primary: 228 100% 46%;
+    --primary-foreground: 0 0% 100%;
+    --destructive: 0 72% 42%;
+    --sidebar: 224 100% 98%;
+    --ring: 228 100% 46%;
+    --success: 142 64% 28%;
+  }
+  * { @apply border-border; }
+  body { @apply bg-muted text-foreground antialiased; }
+}

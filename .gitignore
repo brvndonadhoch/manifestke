@@ -1,0 +1,13 @@
+.env
+__pycache__/
+*.sqlite3
+staticfiles/
+.venv/
+node_modules/
+dist/
+backend/exports/
+deploy/generated/
+certs/
+loadtest/results/*.json
+coverage/
+.coverage
