@@ -3,31 +3,22 @@
 
 {% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | Manifest.KE{% endblock %}
 
+{# The skin is light only: drop Django's dark-mode stylesheet and script. #}
+{% block dark-mode-vars %}{% endblock %}
+
 {% block extrastyle %}{{ block.super }}
+<meta name="color-scheme" content="light">
 <link rel="icon" href="{% static 'branding/favicon.svg' %}" type="image/svg+xml">
-<style>
-  :root {
-    --primary: #1f3fe0;
-    --secondary: #0b2fd1;
-    --link-fg: #0b2fd1;
-    --link-hover-color: #07209a;
-    --button-bg: #0b2fd1;
-    --button-hover-bg: #07209a;
-    --default-button-bg: #0b2fd1;
-    --default-button-hover-bg: #07209a;
-    --header-branding-color: #fff;
-  }
-  #site-name a { display: inline-flex; align-items: center; }
-  #site-name img { height: 28px; width: auto; }
-  .login #container { border-top: 4px solid #0b2fd1; }
-</style>
+<link rel="stylesheet" href="{% static 'branding/admin.css' %}">
 {% endblock %}
 
 {% block branding %}
-<div id="site-name"><a href="{% url 'admin:index' %}"><img src="{% static 'branding/logo-white.svg' %}" alt="Manifest.KE administration"></a></div>
-{% if user.is_anonymous %}
-  {% include "admin/color_theme_toggle.html" %}
-{% endif %}
+<div id="site-name"><a href="{% url 'admin:index' %}"><img src="{% static 'branding/logo-white.svg' %}" alt="Manifest.KE administration" style="height:28px;width:auto"></a></div>
+{% endblock %}
+
+{% block welcome-msg %}
+<span class="mk-avatar" aria-hidden="true">{{ user.get_username|slice:":1"|upper }}</span>
+<span class="mk-user"><strong>{% firstof user.get_short_name user.get_username %}</strong><small>Administrator</small></span>
 {% endblock %}
 
 {% block nav-global %}{% endblock %}

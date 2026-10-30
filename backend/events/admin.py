@@ -17,5 +17,24 @@ class EventAdmin(admin.ModelAdmin):
         ensure_form(obj, request.user)  # events made here get their form and first version too
 
 
-admin.site.register(Form)
-admin.site.register(FormVersion)
+@admin.register(Form)
+class FormAdmin(admin.ModelAdmin):
+    list_display = ("event", "name", "current_version")
+    search_fields = ("event__name", "name")
+
+
+@admin.register(FormVersion)
+class FormVersionAdmin(admin.ModelAdmin):
+    """Versions are immutable (saving one raises an error), so the admin only shows them."""
+
+    list_display = ("form", "version", "created_by", "created_at")
+    list_filter = ("form__event",)
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False

@@ -1,27 +1,13 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ChevronDown, ExternalLink, Home, ListChecks, Settings, Users } from "lucide-react";
+import { CalendarDays, Copy, ExternalLink, MapPin } from "lucide-react";
 import { useState } from "react";
-import { Link, NavLink, Outlet, useNavigate, useParams } from "react-router-dom";
+import { Link, Outlet, useNavigate, useParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Alert, Spinner, StatusBadge } from "@/components/ui/misc";
+import { Alert, Card, Spinner, StatusBadge } from "@/components/ui/misc";
 import { del, formError, post } from "@/lib/api";
 import { useEvent, useOrgs } from "@/lib/queries";
 import { formatInZone } from "@/lib/tz";
-import { cn } from "@/lib/utils";
 import type { EventItem } from "@/types";
-
-const link = ({ isActive }: { isActive: boolean }) =>
-  cn("flex items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-primary/5",
-    isActive && "bg-primary/10 font-semibold text-primary");
-
-function Soon({ children }: { children: string }) {
-  return (
-    <li aria-disabled="true" className="flex items-center justify-between px-3 py-2 text-sm text-muted-foreground">
-      {children}
-      <span className="text-[10px] uppercase tracking-wide">Soon</span>
-    </li>
-  );
-}
 
 export default function EventLayout() {
   const { id } = useParams();
@@ -43,6 +29,7 @@ export default function EventLayout() {
     onSuccess: (ev) => {
       qc.setQueryData(["event", eventId], ev);
       qc.invalidateQueries({ queryKey: ["events"] });
+      qc.invalidateQueries({ queryKey: ["overview"] });
     },
     onError: (e) => setActionError(formError(e) ?? "Could not change the status."),
   });
@@ -61,6 +48,7 @@ export default function EventLayout() {
     onSuccess: () => {
       qc.removeQueries({ queryKey: ["event", eventId] });
       qc.invalidateQueries({ queryKey: ["events"] });
+      qc.invalidateQueries({ queryKey: ["overview"] });
       navigate("/events", { replace: true });
     },
     onError: (e) => setActionError(formError(e) ?? "Could not delete the event."),
@@ -69,10 +57,10 @@ export default function EventLayout() {
   if (isLoading) return <Spinner label="Loading event" />;
   if (isError || !event) {
     return (
-      <main className="mx-auto max-w-lg p-8 text-center">
+      <Card className="mx-auto max-w-lg p-8 text-center">
         <p className="font-medium">Event not found.</p>
         <Link to="/events" className="text-primary hover:underline">Back to events</Link>
-      </main>
+      </Card>
     );
   }
 
@@ -81,73 +69,68 @@ export default function EventLayout() {
   const busy = lifecycle.isPending || duplicate.isPending || remove.isPending;
 
   return (
-    <div className="mx-auto flex max-w-[1400px] flex-col lg:flex-row">
-      <aside className="w-full shrink-0 border-r bg-sidebar p-4 lg:min-h-[calc(100vh-3.5rem)] lg:w-72">
-        <div className="space-y-2 border-b pb-4">
-          <Link to="/events" className="text-xs text-primary hover:underline">← All events</Link>
-          <h1 className="break-words text-lg font-bold">{event.name}</h1>
-          <StatusBadge status={event.status} />
-          <p className="text-xs text-muted-foreground">
-            {formatInZone(event.starts_at, event.timezone)} – {formatInZone(event.ends_at, event.timezone)}
-            <br />{event.timezone}
-          </p>
-          <div className="flex items-center gap-2 text-xs">
-            <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span className="truncate" title={miniSite}>/e/{event.slug}</span>
-            <button type="button" className="text-primary hover:underline"
-              onClick={() => navigator.clipboard.writeText(miniSite).then(() => {
-                setCopied(true);
-                setTimeout(() => setCopied(false), 1500);
-              })}>
-              {copied ? "Copied" : "Copy"}
-            </button>
-          </div>
-          {canEdit && (
-            <div className="flex flex-wrap gap-2 pt-1">
-              <Button size="sm" variant={published ? "outline" : "default"} disabled={busy}
-                onClick={() => lifecycle.mutate(published ? "unpublish" : "publish")}>
-                {published ? "Unpublish" : "Publish"}
-              </Button>
-              <Button size="sm" variant="outline" disabled={busy} onClick={() => duplicate.mutate()}>Duplicate</Button>
-              {canDelete && (
-                <Button size="sm" variant="ghost" className="text-destructive" disabled={busy}
-                  onClick={() => {
-                    if (window.confirm(`Delete “${event.name}”? This cannot be undone.`)) remove.mutate();
-                  }}>
-                  Delete
-                </Button>
+    <div className="space-y-5">
+      <Card className="flex flex-wrap items-start justify-between gap-4 p-5">
+        <div className="flex min-w-0 items-start gap-4">
+          {event.cover_image_url ? (
+            <img src={event.cover_image_url} alt="" className="h-16 w-16 shrink-0 rounded-xl object-cover" />
+          ) : (
+            <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <CalendarDays className="h-7 w-7" aria-hidden="true" />
+            </span>
+          )}
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="break-words text-2xl font-bold tracking-tight">{event.name}</h1>
+              <StatusBadge status={event.status} />
+            </div>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {formatInZone(event.starts_at, event.timezone)} to {formatInZone(event.ends_at, event.timezone)} ({event.timezone})
+            </p>
+            {event.location && (
+              <p className="mt-0.5 flex items-center gap-1.5 text-sm text-muted-foreground">
+                <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> {event.location}
+              </p>
+            )}
+            <div className="mt-2 flex flex-wrap items-center gap-3 text-xs">
+              <span className="truncate text-muted-foreground" title={miniSite}>/e/{event.slug}</span>
+              <button type="button" className="inline-flex items-center gap-1 text-primary hover:underline"
+                onClick={() => navigator.clipboard.writeText(miniSite).then(() => {
+                  setCopied(true);
+                  setTimeout(() => setCopied(false), 1500);
+                })}>
+                <Copy className="h-3 w-3" aria-hidden="true" /> {copied ? "Copied" : "Copy link"}
+              </button>
+              {published && (
+                <a href={miniSite} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-primary hover:underline">
+                  <ExternalLink className="h-3 w-3" aria-hidden="true" /> Open page
+                </a>
               )}
             </div>
-          )}
-          {actionError && <Alert>{actionError}</Alert>}
+          </div>
         </div>
 
-        <nav aria-label="Event" className="pt-3">
-          <ul className="space-y-0.5">
-            <li><NavLink to="dashboard" className={link}><Home className="h-4 w-4" aria-hidden="true" />Dashboard</NavLink></li>
-            <li>
-              <div className="flex items-center gap-2 px-3 py-2 text-sm font-semibold">
-                <Settings className="h-4 w-4" aria-hidden="true" />Configure
-                <ChevronDown className="ml-auto h-4 w-4" aria-hidden="true" />
-              </div>
-              <ul className="ml-4 space-y-0.5 border-l pl-2">
-                <li><NavLink to="data" className={link}>Event data</NavLink></li>
-                <Soon>Pricing and sales launch</Soon>
-                <Soon>Ticket visuals</Soon>
-                <li><NavLink to="forms" className={link}><ListChecks className="h-4 w-4" aria-hidden="true" />Forms</NavLink></li>
-              </ul>
-            </li>
-            <li><NavLink to="participants" className={link}><Users className="h-4 w-4" aria-hidden="true" />Participants</NavLink></li>
-            <Soon>Communicate</Soon>
-            <Soon>Sell</Soon>
-            <Soon>Ticketing options</Soon>
-          </ul>
-        </nav>
-      </aside>
+        {canEdit && (
+          <div className="flex flex-wrap gap-2">
+            <Button variant={published ? "outline" : "default"} disabled={busy}
+              onClick={() => lifecycle.mutate(published ? "unpublish" : "publish")}>
+              {published ? "Unpublish" : "Publish"}
+            </Button>
+            <Button variant="outline" disabled={busy} onClick={() => duplicate.mutate()}>Duplicate</Button>
+            {canDelete && (
+              <Button variant="ghost" className="text-destructive hover:bg-destructive/10" disabled={busy}
+                onClick={() => {
+                  if (window.confirm(`Delete “${event.name}”? This cannot be undone.`)) remove.mutate();
+                }}>
+                Delete
+              </Button>
+            )}
+          </div>
+        )}
+      </Card>
 
-      <main className="min-w-0 flex-1 p-4 sm:p-6">
-        <Outlet context={{ event, canEdit, canDelete }} />
-      </main>
+      {actionError && <Alert>{actionError}</Alert>}
+      <Outlet context={{ event, canEdit, canDelete }} />
     </div>
   );
 }

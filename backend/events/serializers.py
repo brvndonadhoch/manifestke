@@ -48,7 +48,7 @@ class EventSerializer(serializers.ModelSerializer):
     def validate_timezone(self, value):
         try:
             zoneinfo.ZoneInfo(value)
-        except (zoneinfo.ZoneInfoNotFoundError, ValueError):
+        except (zoneinfo.ZoneInfoNotFoundError, ValueError, OSError):
             raise serializers.ValidationError("Unknown time zone.")
         return value
 

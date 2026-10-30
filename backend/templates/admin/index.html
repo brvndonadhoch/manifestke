@@ -1,0 +1,17 @@
+{% extends "admin/index.html" %}
+
+{# Django leaves the sidebar off the dashboard; this puts it back so every admin page looks the same. #}
+{% block nav-sidebar %}{% include "admin/nav_sidebar.html" %}{% endblock %}
+
+{% block content %}
+{% if mk_stats %}
+<section class="mk-stats" aria-label="Overview">
+  <div class="mk-stat mk-blue"><span>Events</span><strong>{{ mk_stats.events }}</strong></div>
+  <div class="mk-stat mk-green"><span>Published</span><strong>{{ mk_stats.published }}</strong></div>
+  <div class="mk-stat mk-amber"><span>Drafts</span><strong>{{ mk_stats.draft }}</strong></div>
+  <div class="mk-stat mk-pink"><span>Registrations</span><strong>{{ mk_stats.registrations }}</strong></div>
+  <div class="mk-stat mk-blue"><span>Orders</span><strong>{{ mk_stats.orders }}</strong></div>
+</section>
+{% endif %}
+{{ block.super }}
+{% endblock %}

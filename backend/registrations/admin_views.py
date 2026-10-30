@@ -1,11 +1,11 @@
 import logging
 import os
 import re
-from datetime import timedelta
-from zoneinfo import ZoneInfo
+from datetime import datetime, time, timedelta
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from django.db import IntegrityError, connection, transaction
-from django.db.models import Count, F
+from django.db.models import Count, F, Q
 from django.db.models.functions import TruncDate
 from django.http import FileResponse
 from django.utils import timezone
@@ -200,6 +200,61 @@ class ParticipantFileView(EventScoped):
         record("registration.download_file", request=request, organization=event.organization, obj=reg,
                changes={"field": field_key})
         return Response({"url": storage.presign_download(key, filename, expires=120)})
+
+
+# ---------------------------------------------------------------- overview (home dashboard)
+class OverviewView(APIView):
+    """Totals across every organization the user belongs to. Never includes anyone else's events."""
+
+    def get(self, request):
+        try:
+            tz = ZoneInfo(request.query_params.get("tz") or "UTC")
+        except (ZoneInfoNotFoundError, ValueError, OSError):  # OSError: a directory name such as "America"
+            tz = ZoneInfo("UTC")
+        now = timezone.now()
+        events = Event.objects.for_user(request.user)
+        counts = events.aggregate(
+            total=Count("id"),
+            published=Count("id", filter=Q(status=Event.Status.PUBLISHED)),
+            draft=Count("id", filter=Q(status=Event.Status.DRAFT)),
+            upcoming=Count("id", filter=Q(status=Event.Status.PUBLISHED, ends_at__gt=now)),
+        )
+        regs = Registration.objects.filter(event__in=events, status=Registration.Status.CONFIRMED)
+
+        start = now.astimezone(tz).date() - timedelta(days=29)
+        per_day = {
+            row["day"]: row["n"]
+            for row in regs.filter(created_at__gte=datetime.combine(start, time.min, tzinfo=tz))
+            .annotate(day=TruncDate("created_at", tzinfo=tz)).values("day").annotate(n=Count("id"))
+        }
+        series = [
+            {"date": (start + timedelta(days=i)).isoformat(), "count": per_day.get(start + timedelta(days=i), 0)}
+            for i in range(30)
+        ]
+
+        def card(e):
+            return {
+                "id": e.pk, "name": e.name, "starts_at": e.starts_at, "ends_at": e.ends_at, "timezone": e.timezone,
+                "location": e.location, "cover_image_url": storage.cover_url(e.cover_image_key),
+                "registered_count": e.registered_count, "capacity": e.capacity,
+            }
+
+        upcoming = events.filter(status=Event.Status.PUBLISHED, ends_at__gt=now).order_by("starts_at", "id")[:5]
+        popular = events.filter(registered_count__gt=0).order_by("-registered_count", "name")[:5]
+        return Response({
+            "events": counts,
+            "registrations": {
+                "total": regs.count(),
+                "checked_in": regs.filter(checked_in_at__isnull=False).count(),
+                "last_30_days": sum(p["count"] for p in series),
+                "per_day": series,
+            },
+            "upcoming": [card(e) for e in upcoming],
+            "popular": [
+                {"id": e.pk, "name": e.name, "registered_count": e.registered_count, "capacity": e.capacity} for e in popular
+            ],
+            "timezone": str(tz),
+        })
 
 
 # ---------------------------------------------------------------- dashboard

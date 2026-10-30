@@ -4,6 +4,7 @@ from . import admin_views as v
 
 E = "events/<int:event_id>/"
 urlpatterns = [
+    path("overview/", v.OverviewView.as_view()),
     path(f"{E}participants/", v.ParticipantListView.as_view()),
     path(f"{E}participants/<int:pk>/", v.ParticipantDetailView.as_view()),
     path(f"{E}participants/<int:pk>/cancel/", v.ParticipantCancelView.as_view()),

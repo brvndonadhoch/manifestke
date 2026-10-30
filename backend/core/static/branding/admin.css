@@ -1,0 +1,240 @@
+/* Manifest.KE skin for the Django admin. Light theme only (dark mode is switched off in base_site.html).
+   Layout: dark navy sidebar built from the admin's own navigation, a white top bar with breadcrumbs and the user
+   menu, and cards, tables and forms with rounded corners. It only restyles Django's markup; nothing is rebuilt. */
+
+:root {
+  --mk-navy: #0a1347;
+  --mk-blue: #1f3fe0;
+  --mk-blue-dark: #0b2fd1;
+  --mk-bg: #f4f6fb;
+  --mk-text: #111827;
+  --mk-muted: #5b6475;
+  --mk-line: #e3e7f0;
+  --mk-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 3px rgba(16, 24, 40, 0.06);
+
+  --primary: var(--mk-blue);
+  --secondary: var(--mk-navy);
+  --accent: #ffd84d;
+  --primary-fg: #fff;
+  --body-fg: var(--mk-text);
+  --body-bg: var(--mk-bg);
+  --body-quiet-color: var(--mk-muted);
+  --body-loud-color: #000;
+  --header-color: #fff;
+  --header-branding-color: #fff;
+  --header-bg: var(--mk-navy);
+  --header-link-color: #fff;
+  --breadcrumbs-fg: var(--mk-muted);
+  --breadcrumbs-link-fg: var(--mk-blue-dark);
+  --breadcrumbs-bg: transparent;
+  --link-fg: var(--mk-blue-dark);
+  --link-hover-color: #07209a;
+  --link-selected-fg: var(--mk-blue-dark);
+  --hairline-color: var(--mk-line);
+  --border-color: #cfd5e3;
+  --darkened-bg: var(--mk-bg);
+  --selected-bg: #eef2ff;
+  --selected-row: #eef2ff;
+  --button-fg: #fff;
+  --button-bg: var(--mk-blue-dark);
+  --button-hover-bg: #07209a;
+  --default-button-bg: var(--mk-blue-dark);
+  --default-button-hover-bg: #07209a;
+  --close-button-bg: #6b7280;
+  --close-button-hover-bg: #4b5563;
+  --delete-button-bg: #dc2626;
+  --delete-button-hover-bg: #b91c1c;
+  --object-tools-fg: #fff;
+  --object-tools-bg: var(--mk-blue-dark);
+  --object-tools-hover-bg: #07209a;
+  color-scheme: light;
+}
+
+html, body, input, select, textarea, button {
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+body { background: var(--mk-bg); color: var(--mk-text); }
+.theme-toggle { display: none !important; } /* dark mode is off */
+
+/* ------------------------------------------------------------------ headings and chrome */
+#content h1 { margin: 0 0 1rem; font-size: 1.6rem; font-weight: 700; letter-spacing: -0.01em; color: var(--mk-text); }
+#content h2 { color: var(--mk-muted); font-weight: 500; }
+#content { padding: 1.5rem 2rem; }
+.breadcrumbs { padding: 0; border: 0; font-size: 0.8125rem; }
+.breadcrumbs a { font-weight: 500; }
+
+#header { background: var(--mk-navy); }
+#user-tools { text-transform: none; letter-spacing: 0; font-size: 0.8125rem; }
+#user-tools a, #user-tools button { text-transform: none; letter-spacing: 0; }
+.mk-avatar {
+  display: inline-flex; align-items: center; justify-content: center; width: 2.25rem; height: 2.25rem;
+  border-radius: 999px; background: var(--mk-blue); color: #fff; font-weight: 700; font-size: 0.9rem;
+}
+.mk-user { display: inline-flex; flex-direction: column; line-height: 1.15; margin: 0 0.25rem 0 0.5rem; vertical-align: middle; }
+.mk-user strong { font-size: 0.875rem; }
+.mk-user small { font-size: 0.7rem; opacity: 0.75; }
+
+/* ------------------------------------------------------------------ desktop layout: sidebar + top bar */
+@media (min-width: 768px) {
+  #container:has(#nav-sidebar) {
+    display: grid; grid-template-columns: 16.5rem minmax(0, 1fr); grid-template-rows: 4rem 1fr;
+    min-width: 0; min-height: 100vh; height: auto;
+  }
+  #container:has(#nav-sidebar)::before {
+    content: ""; grid-column: 2; grid-row: 1; background: #fff; border-bottom: 1px solid var(--mk-line);
+  }
+  #container:has(#nav-sidebar) > #header { display: contents; }
+  #container:has(#nav-sidebar) #branding { display: none; } /* the logo lives in the sidebar */
+  #container:has(#nav-sidebar) #user-tools {
+    grid-column: 2; grid-row: 1; justify-self: end; align-self: center; position: relative; z-index: 2;
+    display: flex; align-items: center; gap: 0.6rem; margin: 0; padding: 0 1.5rem; color: var(--mk-muted);
+  }
+  #container:has(#nav-sidebar) #user-tools a { color: var(--mk-blue-dark); font-weight: 500; }
+  #container:has(#nav-sidebar) #user-tools .mk-user strong { color: var(--mk-text); }
+  #container:has(#nav-sidebar) #user-tools form { display: inline; }
+  #container:has(#nav-sidebar) #user-tools button {
+    background: none; border: 0; padding: 0; cursor: pointer; color: var(--mk-blue-dark); font-weight: 500; font-size: 0.8125rem;
+  }
+  #container:has(#nav-sidebar) > nav {
+    grid-column: 2; grid-row: 1; justify-self: start; align-self: center; position: relative; z-index: 2; padding: 0 1.5rem;
+  }
+  #container:has(#nav-sidebar) > .main { display: contents; }
+  #container:has(#nav-sidebar) .toggle-nav-sidebar { display: none; }
+  #container:has(#nav-sidebar) .main > #nav-sidebar + .content { grid-column: 2; grid-row: 2; min-width: 0; max-width: none !important; }
+  #container:has(#nav-sidebar) .main > #nav-sidebar {
+    grid-column: 1; grid-row: 1 / -1; z-index: 3; visibility: visible !important; margin: 0; left: auto; flex: none; width: auto;
+    position: sticky; top: 0; height: 100vh; max-height: 100vh; overflow-y: auto; box-sizing: border-box;
+    background: var(--mk-navy); border: 0; color: #fff; padding: 1.1rem 0.85rem 2rem;
+  }
+}
+
+/* ------------------------------------------------------------------ sidebar contents */
+#nav-sidebar .mk-brand { display: block; padding: 0.25rem 0.5rem 1.4rem; }
+#nav-sidebar .mk-brand img { height: 30px; width: auto; display: block; }
+#nav-sidebar .mk-primary { list-style: none; margin: 0 0 0.5rem; padding: 0; }
+#nav-sidebar .mk-primary a,
+#nav-sidebar .module th a {
+  display: flex; align-items: center; gap: 0.6rem; padding: 0.55rem 0.75rem; border-radius: 10px;
+  color: rgba(255, 255, 255, 0.82); text-decoration: none; font-size: 0.875rem; font-weight: 500;
+}
+#nav-sidebar .mk-primary a:hover, #nav-sidebar .module th a:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+#nav-sidebar .mk-primary a.current, #nav-sidebar tr.current-model th a { background: var(--mk-blue); color: #fff; }
+#nav-sidebar #nav-filter {
+  display: block; width: 100%; box-sizing: border-box; margin: 0.25rem 0 0.75rem; padding: 0.55rem 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 10px; background: rgba(255, 255, 255, 0.08); color: #fff;
+}
+#nav-sidebar #nav-filter::placeholder { color: rgba(255, 255, 255, 0.55); }
+#nav-sidebar #nav-filter:focus { outline: 2px solid var(--mk-blue); border-color: transparent; }
+#nav-sidebar #nav-filter.no-results { background: rgba(220, 38, 38, 0.3); }
+#nav-sidebar .module { background: none; border: 0; border-radius: 0; box-shadow: none; margin: 0 0 0.25rem; overflow: visible; }
+#nav-sidebar .module table, #nav-sidebar .module tbody { display: block; width: 100%; border: 0; }
+#nav-sidebar .module caption {
+  display: block; background: none; padding: 0.9rem 0.75rem 0.3rem; text-align: left; text-transform: uppercase;
+  letter-spacing: 0.08em; font-size: 0.68rem; font-weight: 600; color: rgba(255, 255, 255, 0.5);
+}
+#nav-sidebar .module caption a.section, #nav-sidebar .current-app .section:link, #nav-sidebar .current-app .section:visited {
+  color: inherit; font-weight: inherit; text-decoration: none;
+}
+#nav-sidebar tr { display: flex; align-items: center; background: none; border: 0; }
+#nav-sidebar tr.current-model { background: none; }
+#nav-sidebar tr th { flex: 1 1 auto; width: auto; padding: 0; border: 0; background: none; font-weight: 500; text-align: left; }
+#nav-sidebar tr td { flex: 0 0 auto; padding: 0 0 0 0.25rem; border: 0; background: none; }
+#nav-sidebar .addlink {
+  background: none; padding: 1px 7px; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 6px; opacity: 0;
+  color: rgba(255, 255, 255, 0.8); font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.04em;
+}
+#nav-sidebar tr:hover .addlink, #nav-sidebar .addlink:focus { opacity: 1; }
+
+/* ------------------------------------------------------------------ dashboard */
+.mk-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 14px; margin: 0 0 1.25rem; }
+.mk-stat {
+  background: #fff; border: 1px solid var(--mk-line); border-left: 4px solid var(--c, var(--mk-blue)); border-radius: 12px;
+  padding: 0.9rem 1.1rem; box-shadow: var(--mk-shadow);
+}
+.mk-stat span { display: block; color: var(--mk-muted); font-size: 0.8rem; }
+.mk-stat strong { display: block; font-size: 1.9rem; line-height: 1.2; font-weight: 700; }
+.mk-blue { --c: #1f3fe0; } .mk-green { --c: #16a34a; } .mk-amber { --c: #d97706; } .mk-pink { --c: #d946ef; }
+
+.module { background: #fff; border: 1px solid var(--mk-line); border-radius: 12px; box-shadow: var(--mk-shadow); overflow: hidden; margin-bottom: 1rem; }
+.module h2, .module caption, .inline-group h2 {
+  background: var(--mk-bg); color: var(--mk-text); text-transform: none; font-size: 0.875rem; font-weight: 600;
+  padding: 0.75rem 1rem; border-bottom: 1px solid var(--mk-line); text-align: left;
+}
+.module caption a.section, .module caption a { color: var(--mk-text); }
+.module td, .module th { padding: 0.6rem 1rem; border-bottom: 1px solid var(--mk-line); }
+.module tr:last-child td, .module tr:last-child th { border-bottom: 0; }
+.dashboard .module th a { font-weight: 600; }
+.addlink, .changelink { font-weight: 500; }
+
+/* ------------------------------------------------------------------ buttons and form controls */
+.object-tools a, .object-tools a:link, .object-tools a:visited {
+  background: var(--mk-blue-dark); color: #fff; border-radius: 10px; padding: 0.6rem 1rem; text-transform: none;
+  letter-spacing: 0; font-size: 0.8125rem; font-weight: 600; background-image: none;
+}
+.object-tools a:hover { background: #07209a; }
+.object-tools a.addlink::before { content: "+\00a0"; font-weight: 700; }
+.object-tools a.addlink { padding-right: 1rem; }
+.object-tools li { margin-left: 0.5rem; }
+.button, input[type=submit], input[type=button], .submit-row input, a.button {
+  border-radius: 10px; padding: 0.55rem 1rem; font-weight: 600; font-size: 0.8125rem; border: 0;
+}
+.submit-row { background: #fff; border: 1px solid var(--mk-line); border-radius: 12px; box-shadow: var(--mk-shadow); }
+.submit-row a.deletelink { border-radius: 10px; padding: 0.55rem 1rem; font-weight: 600; }
+input[type=text], input[type=password], input[type=email], input[type=url], input[type=number], input[type=search],
+input[type=date], input[type=time], textarea, select, .vTextField {
+  border: 1px solid var(--border-color); border-radius: 8px; padding: 0.5rem 0.65rem; background: #fff; color: var(--mk-text);
+}
+input:focus, textarea:focus, select:focus { outline: 2px solid var(--mk-blue); outline-offset: 0; border-color: transparent; }
+.messagelist li { border-radius: 10px; margin: 0 0 0.5rem; }
+fieldset.module { margin-bottom: 1rem; }
+.form-row { border-bottom: 1px solid var(--mk-line); }
+.aligned label { font-weight: 600; color: var(--mk-text); }
+.help, form .aligned p.help, form .aligned div.help { color: var(--mk-muted); }
+
+/* ------------------------------------------------------------------ list pages */
+#changelist .results { background: #fff; border: 1px solid var(--mk-line); border-radius: 12px; box-shadow: var(--mk-shadow); overflow: auto; }
+#changelist table { border-collapse: separate; border-spacing: 0; width: 100%; }
+#result_list thead th {
+  background: var(--mk-bg); border: 0; border-bottom: 1px solid var(--mk-line); padding: 0.7rem 0.9rem; font-size: 0.7rem;
+  font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--mk-muted);
+}
+#result_list thead th a, #result_list thead th .text a { color: inherit; }
+#result_list thead th.sorted { background: #eceffa; }
+#result_list tbody td, #result_list tbody th { padding: 0.75rem 0.9rem; border: 0; border-bottom: 1px solid var(--mk-line); font-size: 0.875rem; }
+#result_list tbody th a { font-weight: 700; color: var(--mk-text); }
+#result_list tbody th a:hover { color: var(--mk-blue-dark); }
+#result_list tbody tr:hover td, #result_list tbody tr:hover th { background: #f7f9ff; }
+#result_list tbody tr.selected td, #result_list tbody tr.selected th { background: var(--selected-bg); }
+#result_list tbody tr:last-child td, #result_list tbody tr:last-child th { border-bottom: 0; }
+#toolbar { padding: 0; margin: 0 0 1rem; border: 0; background: transparent; }
+#toolbar form > div { display: flex; align-items: center; gap: 0.5rem; }
+#searchbar { height: 2.5rem; width: 20rem; max-width: 100%; box-sizing: border-box; padding: 0 0.85rem; }
+#toolbar input[type=submit] { height: 2.5rem; }
+#changelist .actions { background: #fff; border: 1px solid var(--mk-line); border-radius: 10px; margin: 0 0 0.75rem; padding: 0.5rem 0.75rem; }
+#changelist .paginator { background: transparent; border: 0; padding: 0.9rem 0; }
+#changelist .paginator a:link, #changelist .paginator a:visited { background: var(--mk-blue-dark); border-radius: 8px; }
+#changelist-filter { background: #fff; border: 1px solid var(--mk-line); border-radius: 12px; box-shadow: var(--mk-shadow); overflow: hidden; }
+#changelist-filter h2 { background: var(--mk-bg); color: var(--mk-text); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; }
+#changelist-filter h3 { margin: 0.75rem 1rem 0.25rem; color: var(--mk-muted); font-size: 0.8rem; font-weight: 600; }
+#changelist-filter li.selected a { color: var(--mk-blue-dark); font-weight: 700; border-left-color: var(--mk-blue); }
+
+/* ------------------------------------------------------------------ sign-in page */
+body.login { background: linear-gradient(160deg, #0a1347 0%, #0b2fd1 100%); min-height: 100vh; display: grid; place-items: center; }
+body.login #container {
+  width: 26rem; max-width: 92vw; min-width: 0; height: auto; background: #fff; border: 0; border-radius: 16px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3); overflow: hidden; margin: 0;
+}
+body.login #header { justify-content: center; padding: 1.4rem 1rem; background: var(--mk-navy); }
+body.login #content { padding: 1.5rem 1.75rem 1.75rem; }
+body.login .form-row { border: 0; padding: 0.5rem 0; }
+body.login .form-row label { display: block; padding: 0 0 0.3rem; width: auto; }
+body.login input[type=text], body.login input[type=password] { width: 100%; box-sizing: border-box; }
+body.login .submit-row { border: 0; box-shadow: none; padding: 0.75rem 0 0; margin: 0; background: transparent; }
+body.login .submit-row input { width: 100%; }
+
+/* ------------------------------------------------------------------ small screens: Django's own layout, our colours */
+@media (max-width: 767px) {
+  #content { padding: 1rem; }
+  #header { padding: 0.75rem 1rem; }
+  #changelist .results { border-radius: 10px; }
+}

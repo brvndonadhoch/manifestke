@@ -19,13 +19,25 @@ Django 5.2 + DRF, PostgreSQL, Redis + Celery, React + Vite + TypeScript. Deploys
 
 Prerequisites: Python 3.12 or 3.13 (3.14 needs Django 5.2.8 or later, which `requirements.txt` already requires) and Node 20 or later.
 
+Activate the virtual environment with the command for your shell (the Windows scripts live in `.venv\Scripts`,
+not `.venv/bin`):
+
+| Shell | Command |
+|---|---|
+| PowerShell (Windows) | `.venv\Scripts\Activate.ps1` (if scripts are blocked, run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once) |
+| Git Bash (Windows) | `source .venv/Scripts/activate` |
+| Command Prompt (Windows) | `.venv\Scripts\activate.bat` |
+| macOS / Linux | `source .venv/bin/activate` |
+
+The prompt shows `(.venv)` once it is active.
+
 ```bash
-# 1. Backend (Git Bash: .venv/Scripts/activate; PowerShell: .venv\Scripts\Activate.ps1)
+# 1. Backend
 cp .env.example .env                       # DEBUG=true and a development SECRET_KEY; Django reads this file
 cd backend
-python -m venv .venv && source .venv/bin/activate
+python -m venv .venv                       # then activate it with the command above
 pip install -r requirements.txt -r requirements-dev.txt
-python manage.py makemigrations            # only if the migrations/ folders are empty; commit the result
+python manage.py makemigrations            # only if the migrations/ folders hold just __init__.py; commit the result
 python manage.py migrate
 python manage.py createsuperuser
 python manage.py runserver                 # http://127.0.0.1:8000
@@ -44,6 +56,14 @@ Without Redis, development runs background jobs (emails, exports) inside the req
 SQLite is the default database; set `DATABASE_URL=postgres://...` to use PostgreSQL (CI and production do).
 Register at http://localhost:5173/register, create an event, publish it, and open `/e/<its-slug>`.
 
+## The Django admin
+
+`/admin/` (or your `ADMIN_URL`) is the staff-only data admin: a dark sidebar built from the admin's own navigation, a
+dashboard with platform-wide counts, and list pages with search and filters for users, organizations, events, forms,
+orders, registrations, email logs, exports and the audit log. The skin is one stylesheet,
+`backend/core/static/branding/admin.css` (colours are variables at the top), plus small template overrides in
+`backend/templates/admin/`. It is light-theme only. Organizers use the web app, not this.
+
 ## Configuration
 
 Settings come from environment variables; in development Django also reads `.env`. The ones you will touch
@@ -60,9 +80,9 @@ Settings come from environment variables; in development Django also reads `.env
 | `SENTRY_DSN`, `LOG_LEVEL` | Monitoring |
 | `WEB_REPLICAS`, `WEB_CONCURRENCY`, `GUNICORN_THREADS`, `THROTTLE_REGISTER` | Capacity (see the runbook, "Sizing") |
 
-Internal identifiers use `manifestke` (the Docker project and database names, ECR repository, and npm package name).
-Renaming configuration identifiers does not rename existing cloud resources or migrate existing databases and volumes;
-coordinate those changes with deployment before applying them to an existing installation.
+Note on names: the visible product name is Manifest.KE. Internal identifiers (the `eventreg` Docker project, database
+and ECR repository names, the npm package name) are unchanged on purpose, so existing databases, volumes and deployments
+keep working. They can be renamed later in one step.
 
 Deployment, scaling and troubleshooting: `docs/RUNBOOK.md`. Load testing: `loadtest/README.md`.
 
@@ -82,7 +102,7 @@ owner/editor/viewer roles, object-level permission helper, audit log, and the da
     cd backend
     python -m venv .venv && . .venv/bin/activate
     pip install -r requirements.txt -r requirements-dev.txt
-    export DATABASE_URL=postgres://manifestke:manifestke@localhost:5432/manifestke
+    export DATABASE_URL=postgres://eventreg:eventreg@localhost:5432/eventreg
     python manage.py makemigrations     # first run only: commit the generated migrations
     python manage.py migrate
     python manage.py createsuperuser

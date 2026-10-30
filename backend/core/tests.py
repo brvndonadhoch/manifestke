@@ -3,9 +3,15 @@ import logging
 import re
 from unittest.mock import patch
 
-from django.test import SimpleTestCase, TestCase
+from django.contrib.staticfiles import finders
+from django.test import RequestFactory, SimpleTestCase, TestCase
+from django.urls import reverse
 
+from accounts.models import User
+from core.context_processors import admin_overview
 from core.logging import JsonFormatter
+from core.testing import make_event
+from organizations.models import Organization
 
 
 class HealthTests(TestCase):
@@ -47,3 +53,78 @@ class JsonFormatterTests(SimpleTestCase):
 
             record = logging.LogRecord("app", logging.ERROR, __file__, 1, "failed", (), sys.exc_info())
         self.assertIn("ValueError: boom", json.loads(JsonFormatter().format(record))["exc"])
+
+
+class AdminSkinTests(TestCase):
+    CHANGELISTS = [
+        "accounts_user", "organizations_organization", "organizations_membership", "events_event", "events_form",
+        "events_formversion", "registrations_order", "registrations_registration", "registrations_emaillog",
+        "registrations_exportjob", "audit_auditlog",
+    ]
+
+    def setUp(self):
+        self.root = User.objects.create_superuser("root@example.com", "x")
+        self.client.force_login(self.root)
+
+    def test_brand_files_are_found_by_the_static_finders(self):
+        for name in ("branding/admin.css", "branding/logo-white.svg", "branding/favicon.svg"):
+            self.assertIsNotNone(finders.find(name), name)
+
+    def test_dashboard_has_the_sidebar_and_platform_stats(self):
+        org = Organization.objects.create(name="A")
+        make_event(org, self.root)
+        r = self.client.get(reverse("admin:index"))
+        self.assertEqual(r.status_code, 200)
+        html = r.content.decode()
+        self.assertIn('id="nav-sidebar"', html)
+        self.assertIn("branding/admin.css", html)
+        self.assertIn("mk-stats", html)
+        self.assertEqual(r.context["mk_stats"]["events"], 1)
+        self.assertNotIn("dark_mode.css", html)  # the skin is light only
+
+    def test_stats_are_only_computed_on_the_dashboard_for_staff(self):
+        r = self.client.get(reverse("admin:events_event_changelist"))
+        self.assertEqual(r.status_code, 200)
+        self.assertNotIn("mk_stats", r.context)
+        request = RequestFactory().get(reverse("admin:index"))
+        request.user = User.objects.create_user("plain@example.com", "x")  # not staff
+        self.assertEqual(admin_overview(request), {})
+
+    def test_every_list_page_renders(self):
+        for name in self.CHANGELISTS:
+            r = self.client.get(reverse(f"admin:{name}_changelist"))
+            self.assertEqual(r.status_code, 200, name)
+            self.assertContains(r, 'id="nav-sidebar"', msg_prefix=name)
+
+    def test_lists_show_useful_columns_and_search_works(self):
+        org = Organization.objects.create(name="A")
+        make_event(org, self.root, name="Gala Night", slug="gala")
+        r = self.client.get(reverse("admin:events_event_changelist"), {"q": "gala"})
+        self.assertContains(r, "Gala Night")
+        self.assertContains(r, "gala")
+        self.assertEqual(self.client.get(reverse("admin:registrations_registration_changelist"), {"q": "ada"}).status_code, 200)
+
+    def test_form_versions_are_read_only(self):
+        self.assertEqual(self.client.get(reverse("admin:events_formversion_add")).status_code, 403)
+
+    def test_sign_in_page_and_access_control(self):
+        self.client.logout()
+        r = self.client.get(reverse("admin:login"))
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, "Manifest.KE")
+        self.client.force_login(User.objects.create_user("plain2@example.com", "x"))
+        self.assertEqual(self.client.get(reverse("admin:index")).status_code, 302)  # not staff: sent to sign in
+
+
+class BrandedPagesTests(TestCase):
+    def test_landing_page(self):
+        r = self.client.get("/")
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, "Manifest.KE")
+        self.assertContains(r, "/healthz")
+
+    def test_not_found_page_is_branded(self):
+        r = self.client.get("/definitely/not/here/")
+        self.assertEqual(r.status_code, 404)
+        self.assertContains(r, "Page not found", status_code=404)
+        self.assertContains(r, "Manifest.KE", status_code=404)

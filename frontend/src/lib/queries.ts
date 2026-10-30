@@ -1,5 +1,6 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import type { EventItem, Org, Page, User } from "@/types";
+import type { Overview } from "@/types/participants";
 import { ApiError, get } from "./api";
 
 export const PAGE_SIZE = 25;
@@ -44,4 +45,30 @@ export function useEvents(p: EventParams) {
 
 export function useEvent(id: number) {
   return useQuery({ queryKey: ["event", id], queryFn: () => get<EventItem>(`/events/${id}/`), retry: false });
+}
+
+/** For the sidebar: only fetches when the URL is inside an event. Shares its cache entry with useEvent. */
+export function useEventOptional(id: number | null) {
+  return useQuery({
+    queryKey: ["event", id],
+    queryFn: () => get<EventItem>(`/events/${id}/`),
+    enabled: id !== null,
+    retry: false,
+  });
+}
+
+/** Number of events with a status ("" = all), from a one-row page. Cached under "events" so edits refresh it. */
+export function useEventCount(status: "" | "published" | "draft") {
+  return useQuery({
+    queryKey: ["events", "count", status],
+    queryFn: async () => (await get<Page<EventItem>>(`/events/?page_size=1${status ? `&status=${status}` : ""}`)).count,
+  });
+}
+
+export function useOverview(tz: string) {
+  return useQuery({
+    queryKey: ["overview", tz],
+    queryFn: () => get<Overview>(`/overview/?tz=${encodeURIComponent(tz)}`),
+    refetchInterval: 60_000,
+  });
 }

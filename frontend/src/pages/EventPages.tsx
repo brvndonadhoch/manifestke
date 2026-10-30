@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import CoverUpload from "@/components/CoverUpload";
 import EventForm from "@/components/EventForm";
+import PageHeader from "@/components/PageHeader";
 import { Alert } from "@/components/ui/misc";
 import { patch, post } from "@/lib/api";
 import { useOrgs } from "@/lib/queries";
@@ -21,8 +22,8 @@ export function EventCreatePage() {
   const editable = (orgs ?? []).filter((o) => o.role !== "viewer");
 
   return (
-    <main className="mx-auto max-w-3xl space-y-4 p-4 sm:p-6">
-      <h1 className="text-xl font-semibold">New event</h1>
+    <div className="mx-auto max-w-3xl space-y-5">
+      <PageHeader title="New event" subtitle="Add the basics now; you can build the form and publish afterwards." />
       {orgs && editable.length === 0 ? (
         <Alert>You only have view access, so you cannot create events.</Alert>
       ) : (
@@ -39,7 +40,7 @@ export function EventCreatePage() {
           />
         )
       )}
-    </main>
+    </div>
   );
 }
 

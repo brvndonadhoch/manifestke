@@ -3,7 +3,9 @@ import { Search } from "lucide-react";
 import { Fragment, useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import ExportButtons from "@/components/ExportButtons";
+import PageHeader from "@/components/PageHeader";
 import ParticipantDetailPanel from "@/components/ParticipantDetailPanel";
+import Tabs from "@/components/Tabs";
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/input";
 import { Alert, Card, Spinner } from "@/components/ui/misc";
@@ -56,13 +58,11 @@ export default function ParticipantsPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-semibold">Participants</h1>
-          {data && <p className="text-sm text-muted-foreground">{data.count} {data.count === 1 ? "match" : "matches"}</p>}
-        </div>
-        {canEdit && <ExportButtons eventId={event.id} filters={filters} />}
-      </div>
+      <PageHeader
+        title="Participants"
+        subtitle={data ? `${data.count} ${data.count === 1 ? "match" : "matches"}` : undefined}
+        actions={canEdit ? <ExportButtons eventId={event.id} filters={filters} /> : undefined}
+      />
 
       <div className="flex flex-wrap gap-3">
         <div className="relative w-full max-w-xs">
@@ -70,11 +70,16 @@ export default function ParticipantsPage() {
           <Input aria-label="Search participants" placeholder="Name, email or ticket code" className="pl-9" value={q}
             onChange={(e) => reset(() => setQ(e.target.value))} />
         </div>
-        <Select aria-label="Filter by status" className="w-40" value={status} onChange={(e) => reset(() => setStatus(e.target.value))}>
-          <option value="">All statuses</option>
-          <option value="confirmed">Confirmed</option>
-          <option value="cancelled">Cancelled</option>
-        </Select>
+        <Tabs
+          label="Filter by status"
+          value={status}
+          onChange={(v) => reset(() => setStatus(v))}
+          options={[
+            { value: "", label: "All" },
+            { value: "confirmed", label: "Confirmed" },
+            { value: "cancelled", label: "Cancelled" },
+          ]}
+        />
         <Select aria-label="Filter by check-in" className="w-44" value={checkedIn} onChange={(e) => reset(() => setCheckedIn(e.target.value))}>
           <option value="">Any check-in state</option>
           <option value="yes">Checked in</option>
@@ -90,7 +95,7 @@ export default function ParticipantsPage() {
         <Card className={cn("overflow-x-auto", query.isFetching && "opacity-70")}>
           <table className="w-full text-left text-sm">
             <caption className="sr-only">Participants</caption>
-            <thead className="border-b bg-muted/50 text-xs uppercase text-muted-foreground">
+            <thead className="border-b bg-muted/60 text-xs uppercase tracking-wide text-muted-foreground">
               <tr>
                 <th scope="col" className="px-4 py-3">Name</th>
                 <th scope="col" className="px-4 py-3">Email</th>

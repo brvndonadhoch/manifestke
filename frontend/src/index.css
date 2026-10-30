@@ -5,17 +5,33 @@
 @layer base {
   :root {
     --background: 0 0% 100%;
-    --foreground: 224 20% 12%;
-    --muted: 220 20% 96%;
-    --muted-foreground: 220 9% 38%;
-    --border: 220 14% 90%;
-    --input: 220 12% 62%;
+    --foreground: 224 25% 14%;
+    --muted: 226 36% 97%;
+    --muted-foreground: 222 10% 38%;
+    --border: 225 25% 91%;
+    --input: 222 14% 68%;
     --primary: 228 100% 46%;
     --primary-foreground: 0 0% 100%;
+    --accent: 292 82% 70%;
     --destructive: 0 72% 42%;
-    --sidebar: 224 100% 98%;
+    --success: 152 62% 30%;
+    --warning: 32 92% 38%;
     --ring: 228 100% 46%;
-    --success: 142 64% 28%;
+    --navy: 228 30% 18%;
+
+    /* Sidebar: dark navy by default; the account menu switches to the light variant below. */
+    --sidebar-bg: 229 74% 12%;
+    --sidebar-fg: 0 0% 100%;
+    --sidebar-muted: 226 28% 68%;
+    --sidebar-hover: 0 0% 100%;
+    --sidebar-border: 0 0% 100%;
+  }
+  html[data-sidebar="light"] {
+    --sidebar-bg: 0 0% 100%;
+    --sidebar-fg: 224 28% 20%;
+    --sidebar-muted: 222 10% 45%;
+    --sidebar-hover: 228 100% 46%;
+    --sidebar-border: 225 25% 80%;
   }
   * { @apply border-border; }
   body { @apply bg-muted text-foreground antialiased; }

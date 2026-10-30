@@ -47,3 +47,23 @@ export interface DashboardData {
   timezone: string;
   per_day: { date: string; count: number }[];
 }
+
+export interface OverviewEvent {
+  id: number;
+  name: string;
+  starts_at: string;
+  ends_at: string;
+  timezone: string;
+  location: string;
+  cover_image_url: string | null;
+  registered_count: number;
+  capacity: number | null;
+}
+
+export interface Overview {
+  events: { total: number; published: number; draft: number; upcoming: number };
+  registrations: { total: number; checked_in: number; last_30_days: number; per_day: { date: string; count: number }[] };
+  upcoming: OverviewEvent[];
+  popular: { id: number; name: string; registered_count: number; capacity: number | null }[];
+  timezone: string;
+}

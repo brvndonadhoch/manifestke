@@ -3,7 +3,7 @@ import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("rounded-lg border bg-background shadow-sm", className)} {...props} />;
+  return <div className={cn("rounded-xl border bg-background shadow-card", className)} {...props} />;
 }
 
 export function CardHeader({ title, description }: { title: string; description?: string }) {
@@ -42,10 +42,11 @@ export function StatusBadge({ status }: { status: "draft" | "published" }) {
   return (
     <span
       className={cn(
-        "inline-block rounded px-2 py-0.5 text-xs font-semibold uppercase tracking-wide",
-        status === "published" ? "bg-green-100 text-success" : "bg-muted text-muted-foreground",
+        "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize",
+        status === "published" ? "bg-success/10 text-success" : "bg-warning/10 text-warning",
       )}
     >
+      <span aria-hidden="true" className={cn("h-1.5 w-1.5 rounded-full", status === "published" ? "bg-success" : "bg-warning")} />
       {status}
     </span>
   );

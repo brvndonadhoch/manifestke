@@ -1,0 +1,12 @@
+{% load i18n static %}
+<button class="sticky toggle-nav-sidebar" id="toggle-nav-sidebar" aria-label="{% translate 'Toggle navigation' %}"></button>
+<nav class="sticky" id="nav-sidebar" aria-label="{% translate 'Sidebar' %}">
+  <a class="mk-brand" href="{% url 'admin:index' %}"><img src="{% static 'branding/logo-white.svg' %}" alt="Manifest.KE administration"></a>
+  {% url 'admin:index' as mk_admin_index %}
+  <ul class="mk-primary">
+    <li><a href="{{ mk_admin_index }}"{% if request.path == mk_admin_index %} class="current" aria-current="page"{% endif %}>{% translate 'Dashboard' %}</a></li>
+    {% if site_url %}<li><a href="{{ site_url }}">Open the Manifest.KE app</a></li>{% endif %}
+  </ul>
+  <input type="search" id="nav-filter" placeholder="{% translate 'Start typing to filter…' %}" aria-label="{% translate 'Filter navigation items' %}">
+  {% include 'admin/app_list.html' with app_list=available_apps show_changelinks=False %}
+</nav>

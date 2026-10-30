@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import PageHeader from "@/components/PageHeader";
 import { Alert, Card, CardHeader } from "@/components/ui/misc";
 import { formError, post } from "@/lib/api";
 import { useMe } from "@/lib/queries";
@@ -29,7 +30,8 @@ export default function SecurityPage() {
   const disable = useMutation({ mutationFn: () => post<User>("/auth/2fa/disable/", { password, code }), onSuccess: done });
 
   return (
-    <main className="mx-auto max-w-xl p-4 sm:p-6">
+    <div className="mx-auto max-w-xl space-y-5">
+      <PageHeader title="Security" subtitle="Protect your account." />
       <Card>
         <CardHeader
           title="Two-factor authentication"
@@ -73,6 +75,6 @@ export default function SecurityPage() {
           )}
         </div>
       </Card>
-    </main>
+    </div>
   );
 }

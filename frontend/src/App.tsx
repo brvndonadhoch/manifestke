@@ -4,6 +4,7 @@ import EventLayout from "@/components/EventLayout";
 import RequireAuth from "@/components/RequireAuth";
 import DashboardPage from "@/pages/Dashboard";
 import EventsPage from "@/pages/Events";
+import HomePage from "@/pages/Home";
 import FormBuilderPage from "@/pages/FormBuilder";
 import { EventCreatePage, EventDataPage } from "@/pages/EventPages";
 import LoginPage from "@/pages/Login";
@@ -24,7 +25,7 @@ export const router = createBrowserRouter([
       {
         element: <AppShell />,
         children: [
-          { path: "/", element: <Navigate to="/events" replace /> },
+          { path: "/", element: <HomePage /> },
           { path: "/events", element: <EventsPage /> },
           { path: "/events/new", element: <EventCreatePage /> },
           { path: "/settings/security", element: <SecurityPage /> },
