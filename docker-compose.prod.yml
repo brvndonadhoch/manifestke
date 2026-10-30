@@ -40,7 +40,13 @@ services:
     deploy:
       replicas: ${WEB_REPLICAS:-2}
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"]
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3)",
+        ]
       interval: 10s
       timeout: 5s
       retries: 3
@@ -86,9 +92,15 @@ services:
     restart: "no"
     user: root
     entrypoint: ["sh", "-c"]
-    # Hashed files from older releases are kept for 30 days so pages already open in browsers keep working.
-    command: ["cp -a /srv/frontend-dist/. /webroot/ && cp -a /app/staticfiles/. /staticroot/ && find /webroot/assets -type f -mtime +30 -delete"]
-    volumes: [webroot:/webroot, staticroot:/staticroot]
+    # Collect Django static files first, then copy frontend dist and staticfiles to volumes
+    command:
+      [
+        "python manage.py collectstatic --noinput && cp -a /srv/frontend-dist/. /webroot/ && cp -a /app/staticfiles/. /staticroot/ && find /webroot/assets -type f -mtime +30 -delete",
+      ]
+    volumes:
+      - webroot:/webroot
+      - staticroot:/staticroot
+      - ./frontend/dist:/srv/frontend-dist:ro
 
   # --- only if you run PostgreSQL on this host instead of RDS: docker compose --profile localdb up -d db ---
   db:
