@@ -53,12 +53,15 @@ cd frontend && npm test && npm run typecheck
 ```
 
 Without Redis, development runs background jobs (emails, exports) inside the request and prints emails in the terminal.
+When running Django directly on your host, leave `REDIS_URL` and `CELERY_BROKER_URL` unset; `redis` is a Docker Compose
+hostname and is only resolvable inside the Compose network. Compose configures its own Redis URLs for containerized services.
 SQLite is the default database; set `DATABASE_URL=postgres://...` to use PostgreSQL (CI and production do).
 Register at http://localhost:5173/register, create an event, publish it, and open `/e/<its-slug>`.
 
 ## The Django admin
 
-`/admin/` (or your `ADMIN_URL`) is the staff-only data admin: a dark sidebar built from the admin's own navigation, a
+`/admin/` (or `/<ADMIN_URL>`, such as `/manage/`) is the staff-only data admin. Set `ADMIN_URL` without a leading slash
+and with a trailing slash (for example, `ADMIN_URL=manage/`). It has a dark sidebar built from the admin's own navigation, a
 dashboard with platform-wide counts, and list pages with search and filters for users, organizations, events, forms,
 orders, registrations, email logs, exports and the audit log. The skin is one stylesheet,
 `backend/core/static/branding/admin.css` (colours are variables at the top), plus small template overrides in
