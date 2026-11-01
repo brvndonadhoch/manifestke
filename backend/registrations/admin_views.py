@@ -20,7 +20,7 @@ from events import storage
 from events.models import Event
 from events.public import invalidate_public_event
 from organizations.models import Organization
-from organizations.services import has_role, org_ids_for_user
+from organizations.services import has_role
 
 from . import exports, privacy, validation
 from .models import ExportJob, Registration
@@ -381,7 +381,7 @@ class PrivacyView(APIView):
     action = None  # "export" (editors) or "erase" (owners only)
 
     def post(self, request, org_id):
-        if not org_ids_for_user(request.user).filter(pk=org_id).exists():
+        if not has_role(request.user, org_id, "viewer"):
             raise NotFound("Organization not found.")
         role = "owner" if self.action == "erase" else "editor"
         if not has_role(request.user, org_id, role):

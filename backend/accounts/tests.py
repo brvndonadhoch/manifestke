@@ -2,6 +2,7 @@ import re
 
 import pyotp
 from django.core import mail
+from django.core.cache import cache
 from django.test import TestCase
 from rest_framework.test import APIClient
 
@@ -14,6 +15,7 @@ PW = "S3cure-pass-phrase!"
 
 class AuthFlowTests(TestCase):
     def setUp(self):
+        cache.clear()
         self.client = APIClient()
 
     def register(self, email="Org@Example.com"):

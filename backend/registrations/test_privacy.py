@@ -32,7 +32,7 @@ class PrivacyTests(ParticipantBase):
         self.assertNotIn("ben@x.com", str(data))
         one = self.post(self.editor, "export", email="ada@x.com", event_id=self.event.pk).json()
         self.assertEqual(len(one["registrations"]), 1)
-        log = AuditLog.objects.get(action="privacy.export")
+        log = AuditLog.objects.filter(action="privacy.export").latest("pk")
         self.assertNotIn("ada", str(log.changes))
 
     def test_permissions_and_input_checks(self):
